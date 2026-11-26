@@ -5,7 +5,7 @@
 ## Beslutning (26.11.2026)
 
 - **Systemet skal på sigt ligge på et webhotel.**
-- **Der må ikke ligge et betalingskort i systemet eller på en hostingkonto.** Systemet bruges udelukkende til foreningens regnskab og tilsyn med økonomien. Det kan ikke betale noget og gemmer aldrig kortoplysninger.
+- **Der må ikke ligge et betalingskort i systemet.** Systemet bruges udelukkende til foreningens regnskab og tilsyn med økonomien. Det kan ikke betale noget og gemmer aldrig kortoplysninger. Webhotellet købes af foreningen, før systemet tages i brug.
 
 Derfor bygges systemet **fra starten til mulighed B (PHP + MySQL på et dansk webhotel)**. Det undgår en senere ombygning fra Cloudflare. Cloudflare-løsningen (mulighed A) er fravalgt, se begrundelsen nederst.
 
@@ -14,7 +14,7 @@ Derfor bygges systemet **fra starten til mulighed B (PHP + MySQL på et dansk we
 | | **B: Dansk webhotel** (PHP + MySQL) – **valgt** | A: Cloudflare (Workers + D1 + R2 + Access) – fravalgt |
 |---|---|---|
 | Fast pris | 0 kr. ekstra, hvis foreningen allerede har et webhotel. Ellers fx Simply.com Basic: ca. 48 kr. det første år og derefter ca. 670 kr./år ekskl. moms (prisniveau oktober 2026) | 0 kr. |
-| Betalingskort | Webhotellet betales af foreningen hos udbyderen. Vælg en betalingsform uden kort, hvis udbyderen tilbyder det (ikke undersøgt). Intet kort i systemet | **R2 (bilagslager) kræver et betalingskort på kontoen**, før det kan slås til. Det strider mod beslutningen |
+| Betaling | Foreningen køber webhotellet hos udbyderen. Systemet har intet med betaling at gøre | R2 (bilagslager) kræver et betalingskort på Cloudflare-kontoen |
 | Begrænsninger | Pakkens diskplads og fair use. Ingen grænse for CPU-tid pr. anmodning | 10 ms CPU pr. anmodning, Access gratis kun op til 50 brugere, PBKDF2 maks. 100.000 iterationer |
 | Login og adgangskoder | `password_hash` med Argon2id (eller bcrypt) og TOTP-totrinslogin. Alt kører på serveren | Kræver Cloudflare Access for tillidsfolk og en svagere løsning for medlemmer |
 | Bilag | Filer i en privat mappe **uden for** webroden. De udleveres kun via PHP efter rettighedstjek | Kræver R2 (betalingskort) eller en omvej med bilag gemt i databasen |
@@ -57,9 +57,8 @@ Under udviklingen kører systemet lokalt (PHP's indbyggede server eller Docker m
 
 ## Hvorfor Cloudflare er fravalgt
 
-1. R2, som skulle gemme bilagene, kræver et betalingskort på kontoen. Det samme gælder Workers Paid, som var reserveløsningen. Det strider mod beslutningen om intet kort.
-2. Systemet skal alligevel ende på et webhotel. Cloudflare Workers kan ikke køre PHP, så hele serverlaget skulle skrives om.
-3. CPU-grænsen på 10 ms tvang flere kompromiser (adgangskoder, PDF og billedbehandling) igennem, som ikke er nødvendige på et webhotel.
+1. Systemet skal alligevel ende på et webhotel. Cloudflare Workers kan ikke køre PHP, så hele serverlaget skulle skrives om.
+2. CPU-grænsen på 10 ms tvang flere kompromiser (adgangskoder, PDF og billedbehandling) igennem, som ikke er nødvendige på et webhotel.
 
 ## Kilder
 

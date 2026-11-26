@@ -31,7 +31,7 @@ Backup af bilag kopieres kun én gang, fordi bilag aldrig ændres. Hvis pakken b
 | Domæne | 0 kr., hvis der bruges et subdomæne på foreningens eksisterende domæne |
 | E-mail, SSL og backup | Normalt inkluderet i webhotellet |
 | Betalte API'er, AI-tjenester, abonnementer | **Ingen** |
-| Betalingskort | **Ingen** – hverken i systemet eller på en hostingkonto |
+| Betalingskort i systemet | **Ingen**. Webhotellet købes af foreningen hos udbyderen |
 
 ## Under udviklingen
 

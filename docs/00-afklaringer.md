@@ -6,7 +6,7 @@ Punkterne er sorteret efter, hvor meget de påvirker etape 2. Mit anbefalede val
 
 | Dato | Beslutning |
 |---|---|
-| 26.11.2026 | **Intet betalingskort** i systemet eller på en hostingkonto. Systemet bruges udelukkende til regnskab og tilsyn med økonomien |
+| 26.11.2026 | **Intet betalingskort i systemet.** Systemet bruges udelukkende til regnskab og tilsyn med økonomien. Webhotellet købes af foreningen, før systemet tages i brug |
 | 26.11.2026 | **Systemet skal på sigt ligge på et webhotel.** Det bygges derfor fra starten i PHP + MySQL. Cloudflare er fravalgt (se [05](05-arkitektur.md)) |
 | 26.11.2026 | **Foreningen har endnu intet webhotel.** Udviklingen sker lokalt og i GitHub Actions. Webhotellet vælges, før systemet tages i brug, og skal opfylde kravene i [05](05-arkitektur.md) |
 
@@ -14,7 +14,7 @@ Punkterne er sorteret efter, hvor meget de påvirker etape 2. Mit anbefalede val
 
 | # | Spørgsmål | Anbefaling |
 |---|---|---|
-| 1 | **Valg af webhotel** (senest før ibrugtagning): Det skal opfylde kravene i [05](05-arkitektur.md) og kunne betales uden betalingskort | Et dansk webhotel med databehandleraftale og data i Danmark. Udbydere sammenlignes, når etape 2 kan demonstreres |
+| 1 | **Valg af webhotel** (senest før ibrugtagning): Det skal opfylde kravene i [05](05-arkitektur.md). Foreningen køber det selv | Et dansk webhotel med databehandleraftale og data i Danmark. Udbydere sammenlignes, når etape 2 kan demonstreres |
 | 2 | **Hvem ejer webhotellet og GitHub-repositoryet?** Specifikationen kræver, at hostingadministrator og app-administrator er forskellige funktioner | Foreningen ejer kontiene via en fælles foreningsmail. To personer har adgang, fx dig og formanden. Det skrives i bestyrelsesreferatet |
 | 3 | **GitHub-repositoryet er offentligt.** Specifikationen kræver privat | Gør det privat nu, og flyt det gerne til en GitHub-organisation, som foreningen ejer |
 | 4 | **Test under udvikling:** Systemet kører lokalt med fiktive data, indtil der er et webhotel | Når webhotellet er valgt, lægges det først på et testsubdomæne med fiktive data |

@@ -50,5 +50,4 @@ Systemet kan ikke betale, modtage betalinger eller gemme kortoplysninger. Kontin
 ## 10. Ikke verificeret endnu (afklares i etape 2)
 
 - Om foreningens webhotel opfylder kravene i [05](05-arkitektur.md): PHP-version, udvidelser, cron, SSH/SFTP og diskplads.
-- Om udbyderen kan betales uden kort.
 - Om alle triggere i `schema.sql` kan oversættes direkte til den MySQL/MariaDB-version, webhotellet bruger. Skemaet er testet i SQLite 3.53.
