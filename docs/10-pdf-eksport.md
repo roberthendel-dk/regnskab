@@ -29,21 +29,21 @@ Se mockupperne `mockups/pdf-aarsregnskab.html` og `mockups/pdf-budget.html`.
 
 ## Teknisk løsning – sammenligning
 
-| | **1. PDF-bibliotek i browseren** (pdfmake) | **2. På serveren med headless browser** (Cloudflare Browser Rendering) | **3. Print-stylesheet + "Gem som PDF"** |
+| | **1. På serveren med PHP** (dompdf) | **2. PDF-bibliotek i browseren** (pdfmake) | **3. Print-stylesheet + "Gem som PDF"** |
 |---|---|---|---|
-| Gratis drift | Ja. Ingen serverbelastning | Gratisplanen giver 10 browserminutter/dag og 3 samtidige browsere. Det rækker til nogle få PDF'er om dagen | Ja |
-| Kvalitet og ensartethed | Høj. Samme resultat i alle browsere, ægte vektortekst og præcise sideskift | Høj (Chrome-rendering af HTML) | Varierer mellem browsere. Sidehoveder og sidetal styres dårligt |
-| Danske tegn (æøå) | Ja, med indlejret skrifttype (fx Source Sans 3, Open Font License) | Ja | Ja |
-| Sideskift i lange tabeller | Ja. `headerRows` gentager kolonneoverskrifter på hver side, og `dontBreakRows` forhindrer, at rækker deles | Ja, via CSS (`thead` gentages) | Delvist |
-| Grænser i hostingen | Ingen. Kører uden om 10 ms-grænsen | Kræver Browser Rendering-binding. Gratisgrænsen kan blive for lille omkring generalforsamlingen | Ingen |
-| Kan gemmes og arkiveres automatisk | Ja. Browseren kan uploade PDF'en til R2, fx den endelige årsrapport | Ja | Nej, brugeren gemmer selv |
-| Ulempe | Layout defineres i JavaScript, ikke HTML/CSS. pdfmake + skrifttype ≈ 1 MB, men det indlæses kun, når der trykkes "Dan PDF" | Ekstra afhængighed. Usikkert, om gratisgrænsen bevares | Opfylder ikke kravet om et selvstændigt, professionelt dokumentlayout (§ 13.2) |
+| Gratis drift | Ja. Open source (LGPL), kører på webhotellet | Ja | Ja |
+| Kvalitet og ensartethed | Høj. Samme resultat uanset brugerens browser | Høj | Varierer mellem browsere. Sidehoveder og sidetal styres dårligt |
+| Danske tegn (æøå) | Ja, med indlejret Unicode-skrifttype (fx DejaVu Sans eller Source Sans 3) | Ja | Ja |
+| Sideskift i lange tabeller | Ja. `<thead>` gentages på hver side, og `page-break-inside: avoid` på rækker | Ja | Delvist |
+| Vedligehold | Samme HTML-skabeloner som skærmvisningen, bare med print-CSS | Layoutet skal beskrives en gang til i JavaScript | Let |
+| Arkivering | Serveren gemmer den godkendte PDF direkte i den private filmappe | Browseren skal uploade filen | Nej |
+| Risiko | Hukommelse og tid på et delt webhotel ved meget lange journaler (testes i etape 3) | Ca. 1 MB JavaScript, der indlæses ved "Dan PDF" | Opfylder ikke kravet om selvstændigt layout (§ 13.2) |
 
-## Anbefaling: pdfmake i browseren
+## Anbefaling: dompdf på serveren
 
-Det er den eneste løsning, der både er gratis, uafhængig af Cloudflares grænser og giver et ensartet, professionelt dokument. Print-stylesheetet laves også som "Udskriftsvenlig version" (§ 13.2), men er ikke hovedløsningen.
+Når systemet ligger på et webhotel, er PDF-dannelse på serveren den enkleste og mest ensartede løsning. Den bruger de samme skabeloner som skærmvisningen og kan arkivere den godkendte årsrapport direkte. Hvis en meget lang posteringsjournal bliver for tung for webhotellet, dannes den som et baggrundsjob via cron. Ellers bruges pdfmake i browseren som reserve for netop den rapport. Print-stylesheetet laves også som "Udskriftsvenlig version" (§ 13.2).
 
-**Arkivering:** Når årsregnskabet registreres som godkendt på generalforsamlingen, dannes PDF'en én gang. Dens SHA-256 gemmes, og den uploades til R2. Medlemmer og senere opslag får præcis den fil, ikke en ny dannelse.
+**Arkivering:** Når årsregnskabet registreres som godkendt på generalforsamlingen, dannes PDF'en én gang. Dens SHA-256 gemmes, og den lægges i den private filmappe. Medlemmer og senere opslag får præcis den fil, ikke en ny dannelse.
 
 **Acceptkriterier (etape 3):**
 1. PDF af årsregnskab, budget og alle rapporter i § 12 kan dannes for valgt år og periode.
@@ -54,5 +54,5 @@ Det er den eneste løsning, der både er gratis, uafhængig af Cloudflares græn
 
 ## Kilder
 
-- Cloudflare Browser Rendering, gratisgrænse (10 minutter/dag, 3 samtidige browsere) – https://www.cloudflare.com/plans
-- pdfmake – https://pdfmake.github.io/docs/ (open source, MIT)
+- dompdf – https://github.com/dompdf/dompdf (LGPL-2.1)
+- pdfmake – https://pdfmake.github.io/docs/ (MIT)

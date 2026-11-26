@@ -9,8 +9,8 @@ Mockups, rettighedsmatrix, databaseskema, arkitektur, hostingvalg, sikkerhedsmod
 ## Etape 2 – Fundament og grundlæggende regnskab
 | Delleverance | Acceptkriterier | Sikkerhedstests (§ 30) |
 |---|---|---|
-| 2.1 Projektskelet: Worker, D1-migreringer, R2, CI, deploy via Actions | `main` deployer automatisk. Skemaets triggertests kører grønt **i D1** | – |
-| 2.2 **Autentifikation og adgangskontrol** (Access-JWT, `can()`, 404/403, log) | Alle fem roller kan logge ind. Et endpoint uden registreret rettighed får CI til at fejle | Direkte URL/API omgår ikke kontrollen. Deaktiverede brugere mister straks adgangen. Admin kan ikke tilgå regnskab eller give sig selv følsomme rettigheder |
+| 2.1 Projektskelet: PHP-app, MySQL-migreringer, privat filmappe, CI (PHPUnit mod MySQL), udrulning via SFTP/SSH | Kører lokalt og på et testsubdomæne. Installationstest viser, at webhotellet opfylder kravene. Triggertests kører grønt **i MySQL/MariaDB** | – |
+| 2.2 **Autentifikation og adgangskontrol** (Argon2id, obligatorisk TOTP for tillidsfolk, sessioner, rate limiting, `can()`, 404/403, log) | Alle fem roller kan logge ind. Et endpoint uden registreret rettighed får CI til at fejle | Direkte URL/API omgår ikke kontrollen. Deaktiverede brugere mister straks adgangen. Admin kan ikke tilgå regnskab eller give sig selv følsomme rettigheder |
 | 2.3 Brugeradministration (minimal) + four-eyes-godkendelse | Admin inviterer, formand godkender. Selvgodkendelse afvises | Som 2.2 |
 | 2.4 Regnskabsår og kontoplan | Opret år, standardkontoplan, omnummerering med historik. Konto med posteringer kan ikke slettes | Formand og revisor kan ikke ændre kontoplanen |
 | 2.5 Bogføring (indtægt, udgift, overførsel, sammensat, kladde/bogfør, rettelse) | Debet = kredit, øre-præcision, fortløbende bilagsnummer, bogført kan ikke ændres. Massebogføring af kontrollerede kladder | Formand og revisor kan ikke bogføre |
@@ -41,7 +41,7 @@ Mockups, rettighedsmatrix, databaseskema, arkitektur, hostingvalg, sikkerhedsmod
 | Delleverance | Acceptkriterier | Sikkerhedstests |
 |---|---|---|
 | 5.1 Formandens arbejdsflade | Fuld læseadgang, søgning, eksport og PDF. Tydeligt mærket "Læseadgang" | Formanden kan ikke ændre regnskabet og kan ikke tilgå revisionsmodulet |
-| 5.2 Medlemsportal + medlemslogin | Kun offentliggjorte øjebliksbilleder. Skift mellem år. PDF-download | Medlemmer kan ikke se ikke-offentliggjorte oplysninger |
+| 5.2 Medlemsportal | Kun offentliggjorte øjebliksbilleder. Skift mellem år. PDF-download | Medlemmer kan ikke se ikke-offentliggjorte oplysninger |
 | 5.3 Offentliggørelse og "Vis som medlem" | Manuel offentliggørelse som standard. Tilbagetrækning. Midlertidig lukning. Preview bruger samme funktion som portalen | Som 5.2 |
 | 5.4 Notifikationer | Interne notifikationer. E-mail valgfri | Notifikationer afslører ikke data, modtageren ikke har adgang til |
 

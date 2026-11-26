@@ -14,29 +14,28 @@ Systemet har fem roller, og hver rolle har sin egen arbejdsflade:
 | Medlem | Medlemsportal | Ser kun det, kassereren har offentliggjort |
 | Administrator | Brugeradministration og teknik | Ingen adgang til regnskabsdata |
 
-## Arkitektur (anbefalet: Cloudflare)
+## Arkitektur (valgt: dansk webhotel med PHP + MySQL)
 
 ```
  Browser (dansk UI, responsiv)
    │  HTTPS
    ▼
- Cloudflare Access ── login for tillidsfolk (engangskode på e-mail / GitHub / Google)
-   │  signeret JWT
-   ▼
- Cloudflare Worker  ── API + statiske sider
-   │  1. verificér identitet   2. slå bruger + rolle op i D1   3. tjek rettighed
-   │  4. udfør handling i én transaktion (batch)   5. skriv ændringslog
-   ├──► D1 (SQLite)   strukturerede regnskabsdata, roller, log
-   └──► R2 (privat)   originale bilag, kontoudtog, krypterede backupfiler
- GitHub (privat repo) ── kildekode; Actions bygger, tester og laver natlig krypteret backup
+ Webhotel (fx Simply.com)
+   PHP 8.2+-applikation  ── serverrenderede sider + API
+   │  1. session → bruger + aktiv rolle   2. can(): tjek rettighed
+   │  3. udfør handling i én transaktion   4. skriv ændringslog
+   ├──► MySQL/MariaDB       regnskabsdata, roller, log
+   ├──► privat filmappe     originale bilag og kontoudtog (uden for webroden)
+   └──► privat backupmappe  krypteret natlig backup (cron)
+ GitHub (privat repo) ── kildekode; Actions tester og udruller via SFTP/SSH
 ```
 
-- **Al adgangskontrol sker på serveren** i Workeren. Den kontrollerer hver anmodning, og det gælder også filer, eksport og PDF-data. At menuer skjules i brugerfladen er kun en ekstra bekvemmelighed (§ 3.6, § 24).
-- **Bogføring sker atomisk:** En postering med linjer, bilagsrelationer og en logrække gemmes i én D1-batch, som enten lykkes helt eller fejler helt.
-- **Tunge opgaver kører i browseren:** PDF-dannelse, læsning af CSV- og Excel-filer, HEIC-konvertering og miniaturebilleder sker i browseren. Det skyldes, at Workers Free har en grænse på 10 ms CPU-tid pr. anmodning (se [07-begraensninger.md](07-begraensninger.md)). Serveren validerer alt, der sendes ind.
+- **Al adgangskontrol sker på serveren.** Hver anmodning kontrolleres, og det gælder også filer, eksport og PDF-data. At menuer skjules i brugerfladen er kun en ekstra bekvemmelighed (§ 3.6, § 24).
+- **Bogføring sker atomisk:** En postering med linjer, bilagsrelationer og en logrække gemmes i én databasetransaktion, som enten lykkes helt eller rulles tilbage.
+- **Ingen betalingskort og ingen betalinger:** Systemet bruges udelukkende til regnskab og tilsyn. Det kan ikke betale noget og gemmer aldrig kortoplysninger. Der bruges ingen tjenester, der kræver et betalingskort.
 - **Kun én kilde til tal:** Alle rapporter, PDF'er og medlemsvisningen beregnes ud fra de samme bogføringslinjer (§ 12). Nøgletal gemmes aldrig som separate værdier.
 
-Alternativet er et traditionelt dansk webhotel med PHP og MySQL. Det er beskrevet i [05-arkitektur.md](05-arkitektur.md) og bygger på samme datamodel og rettighedsmodel.
+Cloudflare blev også undersøgt, men er fravalgt (se [05-arkitektur.md](05-arkitektur.md)).
 
 ## Centrale designvalg
 

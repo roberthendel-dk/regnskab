@@ -15,7 +15,7 @@ CREATE TABLE forening (
   navn            TEXT NOT NULL,
   cvr             TEXT,
   adresse         TEXT,
-  logo_r2_key     TEXT,
+  logo_fil_noegle     TEXT,
   opbevaring_aar  INTEGER NOT NULL DEFAULT 5 CHECK (opbevaring_aar >= 5),
   oprettet_tid    TEXT NOT NULL
 );
@@ -177,7 +177,7 @@ CREATE TABLE bankkonti (
 -- ---------------------------------------------------------------------
 CREATE TABLE bilag (
   id                TEXT PRIMARY KEY,
-  r2_key            TEXT NOT NULL UNIQUE,        -- privat lager; aldrig offentligt link
+  fil_noegle            TEXT NOT NULL UNIQUE,        -- nøgle i bilagsdatabasen (fillager); aldrig offentligt link
   filnavn           TEXT NOT NULL,
   mimetype          TEXT NOT NULL CHECK (mimetype IN
                      ('application/pdf','image/jpeg','image/png','image/heic')),
@@ -389,7 +389,7 @@ CREATE TABLE regnskabsversioner (
   regnskabsaar_id  TEXT NOT NULL REFERENCES regnskabsaar(id),
   versionsnr       INTEGER NOT NULL,
   aarsag           TEXT NOT NULL CHECK (aarsag IN ('aflevering','rettelse_under_revision','efter_godkendelse')),
-  snapshot_r2_key  TEXT NOT NULL,              -- frosset JSON + rapporter
+  snapshot_fil_noegle  TEXT NOT NULL,              -- frosset JSON + rapporter
   indholds_hash    TEXT NOT NULL,
   oprettet_tid     TEXT NOT NULL,
   oprettet_af      TEXT NOT NULL REFERENCES brugere(id),
@@ -556,7 +556,7 @@ CREATE TABLE revisionspaategninger (
   status              TEXT NOT NULL DEFAULT 'kladde' CHECK (status IN ('kladde','frigivet')),
   frigivet_tid        TEXT,
   frigivet_af         TEXT REFERENCES brugere(id),
-  pdf_r2_key          TEXT
+  pdf_fil_noegle          TEXT
 );
 
 -- ---------------------------------------------------------------------
@@ -578,7 +578,7 @@ CREATE TABLE offentliggjorte_regnskaber (
   type               TEXT NOT NULL CHECK (type IN ('oejebliksbillede','aarsregnskab','kladde_til_preview')),
   regnskabsstatus    TEXT NOT NULL CHECK (regnskabsstatus IN ('foreloebigt','afsluttet','godkendt_gf')),
   data_json          TEXT NOT NULL,
-  pdf_r2_key         TEXT,
+  pdf_fil_noegle         TEXT,
   data_pr_dato       TEXT NOT NULL,
   offentliggjort_tid TEXT,
   offentliggjort_af  TEXT REFERENCES brugere(id),

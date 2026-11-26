@@ -3,7 +3,7 @@
 **Forkortelser:** L = læse · O = oprette · R = redigere · S = slette · B = bogføre · E = eksportere/PDF · G = godkende/afslutte · **—** = ingen adgang (serveren svarer 404, se nedenfor)
 Kun kladder kan slettes. Bogførte data kan aldrig slettes, heller ikke af kassereren.
 
-Matrixen håndhæves i Workeren med én fælles funktion, `can(user, action, resource)`, som kaldes ved alle anmodninger (§ 3.6, § 24). Tabellen herunder er den menneskeligt læsbare udgave af regelsættet og bruges direkte som tjekliste til sikkerhedstestene i etape 2–6.
+Matrixen håndhæves på serveren med én fælles funktion, `can(user, action, resource)`, som kaldes ved alle anmodninger (§ 3.6, § 24). Tabellen herunder er den menneskeligt læsbare udgave af regelsættet og bruges direkte som tjekliste til sikkerhedstestene i etape 2–6.
 
 **Afviste anmodninger:** Når en bruger forsøger at åbne en ressource, rollen slet ikke har adgang til, svarer serveren **404 Ikke fundet** i stedet for 403. Det gælder fx revisionsmodulet for kasserer og administrator. Så kan svaret ikke afsløre, om fx en intern note findes. Der svares 403, når brugeren må se ressourcen, men ikke må udføre handlingen.
 

@@ -1,6 +1,6 @@
 # 04 – Databasemodel
 
-Det fulde skema ligger i [`../schema.sql`](../schema.sql) og er skrevet i SQLite-dialekt, så det kan bruges direkte i Cloudflare D1. Databasens integritetsregler testes med `python3 tests/test_schema.py`. Testen kørte uden fejl 26.11.2026 med SQLite 3.53. Det er endnu ikke testet direkte i D1. Det sker i etape 2.
+Det fulde skema ligger i [`../schema.sql`](../schema.sql). Det er skrevet i SQLite-dialekt for at kunne testes hurtigt og omsættes i etape 2 til MySQL/MariaDB-migreringer til webhotellet (se sidste afsnit). Databasens integritetsregler testes med `python3 tests/test_schema.py`. Testen kørte uden fejl 26.11.2026 med SQLite 3.53. MySQL-versionen testes i etape 2.
 
 ## Grundprincipper
 
@@ -12,7 +12,7 @@ Det fulde skema ligger i [`../schema.sql`](../schema.sql) og er skrevet i SQLite
 | Dobbelt bogføring | `posteringer` (hoved) og `posteringslinjer` (debet/kredit pr. konto). Hver linje har præcis én side > 0 (`CHECK`). |
 | Kun bogført er endeligt | Triggere afviser ændring og sletning af bogførte posteringer, deres linjer og bilagsrelationer. |
 | Balance | Trigger ved skift fra `kladde` til `bogfoert`: Σdebet = Σkredit, mindst 2 linjer, bilagsnummer findes, og året er ikke låst. |
-| Atomiske handlinger | Bogføring sendes som én `D1.batch()`: postering, linjer, bilagsrelationer, bankmatch og logrække gemmes alle eller slet ingen. |
+| Atomiske handlinger | Bogføring sker i én databasetransaktion: postering, linjer, bilagsrelationer, bankmatch og logrække gemmes alle eller slet ingen. |
 | Ingen sletning af historik | Roller, bilagsrelationer og bankmatch afsluttes med tidsstempler (`gyldig_til`, `fjernet_tid`, `ophaevet_tid`) i stedet for at blive slettet. |
 
 ## Entiteter (dækker § 28)
@@ -55,7 +55,7 @@ Hvis bilag 147 er bogført på den forkerte konto (4300 i stedet for 4100), dann
 Konto 6900 *Årets resultat* bogføres **ikke** løbende. Under året beregner balancen årets resultat som Σindtægter − Σudgifter og viser det på linje 6900. Ved årsafslutning laves én postering af typen `aarsafslutning`, som nulstiller indtægts- og udgiftskonti mod 6000 Egenkapital. Primobalancen i det nye år dannes ud fra balancekontiene alene. Kontienes `systemrolle` gør logikken uafhængig af kontonumre, der kan ændres.
 
 ### Regnskabsversioner og fornyet kontrol (§ 15.8)
-1. **Aflevering til revision** opretter `regnskabsversioner` (v1). Systemet gemmer et frosset JSON-øjebliksbillede i R2 og en række i `regnskabsversion_posteringer` pr. postering med en hash af linjer og aktive bilag. Året låses (`laast = 1`).
+1. **Aflevering til revision** opretter `regnskabsversioner` (v1). Systemet gemmer et frosset JSON-øjebliksbillede i den private filmappe og en række i `regnskabsversion_posteringer` pr. postering med en hash af linjer og aktive bilag. Året låses (`laast = 1`).
 2. **Revisors kontrol** gemmer `postering_hash` på kontroltidspunktet i `revisionskontroller`.
 3. **Rettelse under revision:** Revisor anmoder via en henvendelse, og kassereren laver en rettelsespostering. Låsen ophæves kun for den handling, og den registreres i loggen. Derefter oprettes v2. For hver postering, hvis hash er ændret, eller som er ny, og som har en kontrol, sættes `kraever_fornyet = 1`, og revisor får en notifikation.
 4. **Forskelle mellem versioner** findes ved at sammenligne `regnskabsversion_posteringer` for v1 og v2.
@@ -67,8 +67,12 @@ Konto 6900 *Årets resultat* bogføres **ikke** løbende. Under året beregner b
 ### Dubletter i bankimport (§ 8)
 `fingeraftryk` = dato + beløb + normaliseret tekst + løbenummer samme dag. Det har `UNIQUE (bankkonto_id, fingeraftryk)`. Hvis det samme kontoudtog importeres to gange, springes de rækker over, og antallet vises i forhåndsvisningen. Et delvist unikt indeks sikrer, at én bankbevægelse kun kan *oprette* én postering.
 
+## Bilag på disk
+
+Bilagsfiler gemmes i en privat mappe uden for webroden (`private/bilag/ÅÅÅÅ/<uuid>`). Tabellen `bilag` holder metadata og `fil_noegle` (den relative sti). Filer ændres aldrig, når de er gemt. Ved hentning kontrolleres SHA-256, så en ændret fil opdages.
+
 ## Indekser
 Indekserne dækker de typiske forespørgsler: posteringer pr. år og dato, linjer pr. konto (saldi og rapporter), uafstemte bankbevægelser, bilagsstatus og -hash (dubletter), aktive roller, log pr. område og notifikationer pr. bruger.
 
-## Overførsel til MySQL (mulighed B)
+## Overførsel til MySQL/MariaDB (webhotel)
 Skemaet bruger kun standard-SQL og SQLite-triggere. I MySQL 8 og MariaDB ≥ 10.4 oversættes `RAISE(ABORT, …)` til `SIGNAL SQLSTATE '45000'`, og `CHECK`-betingelser understøttes. Delvise indekser (`WHERE`) skal i MySQL erstattes af en genereret kolonne med et unikt indeks.

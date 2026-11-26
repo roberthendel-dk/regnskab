@@ -14,7 +14,7 @@ Regnskabssystem til en mindre dansk forening. Systemet dækker bogføring, bilag
 | [`docs/02-rettighedsmatrix.md`](docs/02-rettighedsmatrix.md) | Komplet rettighedsmatrix |
 | [`docs/03-regler-for-foreninger.md`](docs/03-regler-for-foreninger.md) | Gældende bogførings- og opbevaringsregler for en forening |
 | [`docs/04-databasemodel.md`](docs/04-databasemodel.md) + [`schema.sql`](schema.sql) | Databasemodel |
-| [`docs/05-arkitektur.md`](docs/05-arkitektur.md) | Cloudflare sammenlignet med webhotel, og anbefalet løsning |
+| [`docs/05-arkitektur.md`](docs/05-arkitektur.md) | Valgt løsning: dansk webhotel (PHP + MySQL), og hvorfor Cloudflare er fravalgt |
 | [`docs/06-hosting-og-driftsudgifter.md`](docs/06-hosting-og-driftsudgifter.md) | Forventede driftsudgifter |
 | [`docs/07-begraensninger.md`](docs/07-begraensninger.md) | Tekniske begrænsninger og fravalg |
 | [`docs/08-sikkerhedsmodel.md`](docs/08-sikkerhedsmodel.md) | Sikkerhedsmodel, herunder hostingejerens privilegier |
