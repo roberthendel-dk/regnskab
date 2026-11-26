@@ -15,7 +15,7 @@ Punkterne er sorteret efter, hvor meget de påvirker etape 2. Mit anbefalede val
 | # | Spørgsmål | Anbefaling |
 |---|---|---|
 | 1 | **Valg af webhotel** (senest før ibrugtagning): Det skal opfylde kravene i [05](05-arkitektur.md). Foreningen køber det selv | Et dansk webhotel med databehandleraftale og data i Danmark. Udbydere sammenlignes, når etape 2 kan demonstreres |
-| 2 | **Hvem ejer webhotellet og GitHub-repositoryet?** Specifikationen kræver, at hostingadministrator og app-administrator er forskellige funktioner | Foreningen ejer kontiene via en fælles foreningsmail. To personer har adgang, fx dig og formanden. Det skrives i bestyrelsesreferatet |
+| 2 | **Fælles foreningsmail til webhotel og GitHub** (udskudt 26.11.2026 – ordnes, når webhotellet købes) | Kontiene oprettes på en mail, som foreningen ejer, og to personer har adgang. Ikke en privat mail |
 | 3 | **GitHub-repositoryet er offentligt.** Specifikationen kræver privat | Gør det privat nu, og flyt det gerne til en GitHub-organisation, som foreningen ejer |
 | 4 | **Test under udvikling:** Systemet kører lokalt med fiktive data, indtil der er et webhotel | Når webhotellet er valgt, lægges det først på et testsubdomæne med fiktive data |
 
