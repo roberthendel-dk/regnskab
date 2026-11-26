@@ -1,0 +1,27 @@
+# Hemmeligheder og lokal konfiguration
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+age-*.txt
+
+# Regnskabsdata, bilag og backup må aldrig i repositoryet
+data/
+bilag/
+uploads/
+backup/
+backups/
+*.sqlite
+*.sqlite3
+*.db
+*.sql.gz
+*.age
+*.zip
+
+# Byggeartefakter
+node_modules/
+dist/
+.wrangler/
+.DS_Store
