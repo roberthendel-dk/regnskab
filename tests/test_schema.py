@@ -1,7 +1,7 @@
 # Kør: python3 tests/test_schema.py  – tester databasens integritetsregler (SQLite)
 import sqlite3,sys
 db=sqlite3.connect(':memory:'); db.execute('PRAGMA foreign_keys=ON')
-db.executescript((__import__('pathlib').Path(__file__).resolve().parent.parent/'schema.sql').read_text(encoding='utf-8'))
+db.executescript((__import__('pathlib').Path(__file__).resolve().parent.parent/'migrations'/'sqlite'/'001_skema.sql').read_text(encoding='utf-8'))
 x=db.execute
 x("insert into brugere(id,email,navn,status,oprettet_tid) values('u1','k@x.dk','Kasserer','aktiv','t')")
 x("insert into regnskabsaar(id,navn,startdato,slutdato) values('a26','2026','2026-01-01','2026-12-31')")

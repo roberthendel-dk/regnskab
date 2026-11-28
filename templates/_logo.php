@@ -1,0 +1,1 @@
+<div class="logo-lille"><span class="logo" style="width:30px;height:30px;border-radius:6px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700">R</span><b>Foreningsregnskab</b></div>

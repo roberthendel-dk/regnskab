@@ -1,0 +1,2 @@
+<div class="field"><label for="adgangskode">Ny adgangskode</label><input id="adgangskode" name="adgangskode" type="password" required minlength="12" autocomplete="new-password"><span class="hint">Mindst 12 tegn. Brug gerne en sætning, fx "Kaffe på torsdag kl. 10".</span></div>
+<div class="field"><label for="adgangskode2">Gentag adgangskode</label><input id="adgangskode2" name="adgangskode2" type="password" required minlength="12" autocomplete="new-password"></div>

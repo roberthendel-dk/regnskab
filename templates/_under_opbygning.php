@@ -1,0 +1,1 @@
+<div class="panel"><div class="pb small muted">Regnskabsmodulerne (kontoplan, bogføring, bilag og bankafstemning) bygges i de næste delleverancer af etape 2. Login, totrinslogin og adgangsstyring er på plads.</div></div>

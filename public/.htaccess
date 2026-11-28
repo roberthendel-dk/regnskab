@@ -1,0 +1,10 @@
+# Alle anmodninger sendes til index.php. Kun stilark og ikoner serveres direkte.
+Options -Indexes
+RewriteEngine On
+RewriteRule (^|/)\. - [F]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>

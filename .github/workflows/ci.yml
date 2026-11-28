@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [sqlite, mysql, mariadb]
+    services:
+      mysql:
+        image: ${{ matrix.db == 'mariadb' && 'mariadb:10.6' || 'mysql:8.0' }}
+        env:
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_DATABASE: regnskab_test
+          MARIADB_ROOT_PASSWORD: test
+          MARIADB_DATABASE: regnskab_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="${{ matrix.db == 'mariadb' && 'healthcheck.sh --connect' || 'mysqladmin ping -h 127.0.0.1 -ptest' }}"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: sodium, pdo_mysql, pdo_sqlite, mbstring, fileinfo
+          coverage: none
+      - name: Syntakstjek
+        run: find src public bin tests tools templates -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: MySQL-skema er dannet ud fra SQLite-skemaet
+        run: |
+          php tools/mysql-skema.php
+          git diff --exit-code migrations/mysql/001_skema.sql
+      - name: Databaseregler (SQLite)
+        if: matrix.db == 'sqlite'
+        run: python3 tests/test_schema.py
+      - name: Tests (SQLite)
+        if: matrix.db == 'sqlite'
+        run: php tests/koer.php
+      - name: Tests (${{ matrix.db }})
+        if: matrix.db != 'sqlite'
+        env:
+          TEST_DB_DSN: mysql:host=127.0.0.1;port=3306;dbname=regnskab_test;charset=utf8mb4
+          TEST_DB_USER: root
+          TEST_DB_PASS: test
+        run: |
+          # Triggere kræver denne indstilling, når binær log er slået til
+          mysql -h 127.0.0.1 -uroot -ptest -e "SET GLOBAL log_bin_trust_function_creators = 1;" || true
+          php tests/koer.php

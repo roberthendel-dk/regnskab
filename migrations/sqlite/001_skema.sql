@@ -28,7 +28,9 @@ CREATE TABLE brugere (
                    CHECK (status IN ('inviteret','aktiv','deaktiveret')),
   -- Kun medlemmer med lokalt login har hash. Tillidsfolk logger ind via Cloudflare Access.
   pw_hash          TEXT,
-  mfa_secret_enc   TEXT,                      -- krypteret TOTP-hemmelighed (valgfri)
+  mfa_secret_enc   TEXT,                      -- krypteret TOTP-hemmelighed
+  mfa_aktiv        INTEGER NOT NULL DEFAULT 0 CHECK (mfa_aktiv IN (0,1)),
+  mfa_sidste_trin  INTEGER,                   -- forhindrer genbrug af samme kode
   sidste_login_tid TEXT,
   oprettet_tid     TEXT NOT NULL,
   deaktiveret_tid  TEXT
@@ -55,7 +57,7 @@ CREATE TABLE rolle_rettigheder (
 -- Anmodninger om følsomme ændringer (four-eyes). Ingen kan godkende egen anmodning.
 CREATE TABLE rolleanmodninger (
   id             TEXT PRIMARY KEY,
-  type           TEXT NOT NULL CHECK (type IN ('tildel_rolle','fjern_rolle','aendr_email','genaabn_aar')),
+  type           TEXT NOT NULL CHECK (type IN ('tildel_rolle','fjern_rolle','aendr_email','genaabn_aar','nulstil_mfa')),
   bruger_id      TEXT REFERENCES brugere(id),
   rolle_kode     TEXT REFERENCES roller(kode),
   ny_email       TEXT,
@@ -77,30 +79,46 @@ CREATE TABLE brugerroller (
   rolle_kode     TEXT NOT NULL REFERENCES roller(kode),
   gyldig_fra     TEXT NOT NULL,
   gyldig_til     TEXT,
-  tildelt_af     TEXT NOT NULL REFERENCES brugere(id),
+  tildelt_af     TEXT REFERENCES brugere(id),  -- NULL kun ved førstegangsopsætning (CLI)
   anmodning_id   TEXT REFERENCES rolleanmodninger(id),
-  CHECK (tildelt_af <> bruger_id)            -- ingen tildeler sig selv en rolle
+  CHECK (tildelt_af IS NULL OR tildelt_af <> bruger_id)   -- ingen tildeler sig selv en rolle
 );
 CREATE INDEX ix_brugerroller_aktiv ON brugerroller(bruger_id) WHERE gyldig_til IS NULL;
 
 CREATE TABLE invitationer (
   id           TEXT PRIMARY KEY,
   email        TEXT NOT NULL COLLATE NOCASE,
+  navn         TEXT NOT NULL,
   rolle_kode   TEXT NOT NULL REFERENCES roller(kode),
-  token_hash   TEXT NOT NULL UNIQUE,          -- kun hash af engangstoken gemmes
-  udloeber_tid TEXT NOT NULL,
+  status       TEXT NOT NULL DEFAULT 'sendt'
+               CHECK (status IN ('afventer_godkendelse','sendt','brugt','annulleret','afvist')),
+  token_hash   TEXT UNIQUE,                   -- kun hash af engangstoken gemmes; sættes ved afsendelse
+  udloeber_tid TEXT,
   oprettet_af  TEXT NOT NULL REFERENCES brugere(id),
   oprettet_tid TEXT NOT NULL,
   brugt_tid    TEXT,
   anmodning_id TEXT REFERENCES rolleanmodninger(id)   -- påkrævet for følsomme roller
 );
 
-CREATE TABLE sessioner (                     -- kun lokalt medlemslogin
+CREATE TABLE sessioner (
   id            TEXT PRIMARY KEY,             -- hash af session-token
   bruger_id     TEXT NOT NULL REFERENCES brugere(id),
+  mfa_ok        INTEGER NOT NULL DEFAULT 0 CHECK (mfa_ok IN (0,1)),
+  csrf          TEXT NOT NULL,
   oprettet_tid  TEXT NOT NULL,
+  sidst_aktiv_tid TEXT NOT NULL,
   udloeber_tid  TEXT NOT NULL,
   tilbagekaldt_tid TEXT
+);
+CREATE INDEX ix_sessioner_bruger ON sessioner(bruger_id);
+
+CREATE TABLE nulstillinger (                  -- engangslinks til ny adgangskode
+  id            TEXT PRIMARY KEY,
+  bruger_id     TEXT NOT NULL REFERENCES brugere(id),
+  token_hash    TEXT NOT NULL UNIQUE,
+  oprettet_tid  TEXT NOT NULL,
+  udloeber_tid  TEXT NOT NULL,
+  brugt_tid     TEXT
 );
 
 CREATE TABLE loginforsoeg (

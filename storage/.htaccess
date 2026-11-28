@@ -1,0 +1,2 @@
+# Sikkerhedsnet: Denne mappe må aldrig ligge i webroden. Hvis den gør ved en fejl, afvises alt.
+Require all denied
