@@ -633,7 +633,7 @@ CREATE TABLE offentliggjorte_regnskaber (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_danish_ci;
 
 CREATE TABLE medlemsvisning_status (
-  id BIGINT AUTO_INCREMENT PRIMARY KEY CHECK (id = 1),
+  id BIGINT PRIMARY KEY CHECK (id = 1),
   lukket BIGINT NOT NULL DEFAULT 0,
   besked TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_danish_ci;

@@ -39,7 +39,7 @@ foreach (array_filter(array_map('trim', explode(';', $sqlite))) as $stmt) {
                     $rest = preg_replace('/\s*REFERENCES\s+\w+\(\w+\)/', '', $rest);
                 }
                 $rest = str_replace('COLLATE NOCASE', '', $rest);
-                if ($type === 'INTEGER' && preg_match('/PRIMARY KEY/', $rest)) {
+                if ($type === 'INTEGER' && preg_match('/PRIMARY KEY/', $rest) && !str_contains($rest, 'CHECK')) {
                     $mtype = 'BIGINT AUTO_INCREMENT';
                 } elseif ($type === 'INTEGER') {
                     $mtype = 'BIGINT';
