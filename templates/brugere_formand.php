@@ -2,7 +2,7 @@
 use Regnskab\Ur;
 $rn = ['administrator' => 'Administrator', 'kasserer' => 'Kasserer', 'formand' => 'Formand', 'revisor' => 'Revisor', 'medlem' => 'Medlem'];
 ?>
-<div class="banner info" style="margin:0">Som formand kan du se brugerne og deaktivere en konto med det samme, fx hvis den er kompromitteret. Nye brugere og rolleskift håndteres af administratoren og godkendes af dig under <a href="/godkendelser">Godkendelser</a>.</div>
+<div class="m0 banner info">Som formand kan du se brugerne og deaktivere en konto med det samme, fx hvis den er kompromitteret. Nye brugere og rolleskift håndteres af administratoren og godkendes af dig under <a href="/godkendelser">Godkendelser</a>.</div>
 <div class="panel"><table class="tbl">
   <tr><th>Navn</th><th>E-mail</th><th>Rolle</th><th>Status</th><th>Seneste login</th><th></th></tr>
   <?php foreach ($brugere as $u): ?>

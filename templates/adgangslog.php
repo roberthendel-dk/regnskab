@@ -4,6 +4,6 @@
 <table class="tbl small">
   <tr><th>Tidspunkt</th><th>Bruger</th><th>Område</th><th>Handling</th><th>Objekt</th><th>Begrundelse</th></tr>
   <?php foreach ($raekker as $r): ?>
-  <tr><td style="white-space:nowrap"><?= e(Ur::dansk($r['tid'])) ?></td><td><?= e($r['bruger_navn'] ?? 'System') ?></td><td><?= e($r['omraade']) ?></td><td><?= e($r['handling']) ?></td><td class="mono"><?= e($r['objekttype']) ?></td><td><?= e($r['begrundelse'] ?? '') ?></td></tr>
+  <tr><td class="nw"><?= e(Ur::dansk($r['tid'])) ?></td><td><?= e($r['bruger_navn'] ?? 'System') ?></td><td><?= e($r['omraade']) ?></td><td><?= e($r['handling']) ?></td><td class="mono"><?= e($r['objekttype']) ?></td><td><?= e($r['begrundelse'] ?? '') ?></td></tr>
   <?php endforeach; ?>
 </table></div>

@@ -4,17 +4,17 @@ $rn = ['administrator' => 'Administrator', 'kasserer' => 'Kasserer', 'formand' =
 $tn = ['tildel_rolle' => 'Tildel rolle', 'aendr_email' => 'Ændr e-mail', 'nulstil_mfa' => 'Nulstil totrinslogin', 'fjern_rolle' => 'Fjern rolle', 'genaabn_aar' => 'Genåbn regnskabsår'];
 $csrf = e($bruger['csrf']);
 ?>
-<div class="banner info" style="margin:0">Administratoren har ingen adgang til regnskab, bilag, budget, kontingenter eller revision. Følsomme roller (kasserer, formand, revisor, administrator) kræver godkendelse fra formanden – ændringer af formandsrollen godkendes af en revisor.</div>
+<div class="m0 banner info">Administratoren har ingen adgang til regnskab, bilag, budget, kontingenter eller revision. Følsomme roller (kasserer, formand, revisor, administrator) kræver godkendelse fra formanden – ændringer af formandsrollen godkendes af en revisor.</div>
 
 <div class="kpis">
   <div class="kpi"><div class="k">Brugere</div><div class="v"><?= (int) $stat['i_alt'] ?></div></div>
   <div class="kpi"><div class="k">Aktive</div><div class="v"><?= (int) $stat['aktive'] ?></div></div>
   <div class="kpi"><div class="k">Deaktiverede</div><div class="v"><?= (int) $stat['deaktiverede'] ?></div></div>
-  <div class="kpi"><div class="k">Fordeling på roller</div><div class="v" style="font-size:13px;font-weight:500;line-height:1.5"><?php foreach ($stat['roller'] as $r => $n): ?><?= (int) $n ?> <?= e(mb_strtolower($rn[$r] ?? $r)) ?><br><?php endforeach; ?></div></div>
+  <div class="kpi"><div class="k">Fordeling på roller</div><div class="v-lille v"><?php foreach ($stat['roller'] as $r => $n): ?><?= (int) $n ?> <?= e(mb_strtolower($rn[$r] ?? $r)) ?><br><?php endforeach; ?></div></div>
   <div class="kpi"><div class="k">Åbne invitationer</div><div class="v"><?= count($invitationer) ?></div></div>
 </div>
 
-<div class="grid-21" style="grid-template-columns:2fr 1fr">
+<div class="bred grid-21">
 <div class="panel">
   <div class="ph"><h2>Brugere</h2></div>
   <table class="tbl">
@@ -72,9 +72,9 @@ $csrf = e($bruger['csrf']);
   <div class="tblfoot"><span>Adgangskoder og totrinsnøgler kan ikke ses, vælges eller nulstilles af administratoren.</span></div>
 </div>
 
-<div style="display:flex;flex-direction:column;gap:18px">
+<div class="stak s18">
 <div class="panel"><div class="ph"><h2>Invitér bruger</h2></div><div class="pb">
-  <form method="post" action="/admin/inviter" class="form" style="grid-template-columns:1fr">
+  <form method="post" action="/admin/inviter" class="en form">
     <input type="hidden" name="_csrf" value="<?= $csrf ?>">
     <div class="field"><label for="navn">Navn</label><input id="navn" name="navn" required></div>
     <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" required></div>
@@ -108,6 +108,6 @@ $csrf = e($bruger['csrf']);
 <div class="panel"><div class="ph"><h2>Ændringshistorik – brugeradministration</h2><a href="/admin/log">Hele adgangsloggen</a></div>
   <table class="tbl small">
   <?php foreach ($historik as $h): ?>
-    <tr><td style="white-space:nowrap"><?= e(Ur::dansk($h['tid'])) ?></td><td><?= e($h['bruger_navn'] ?? 'System') ?></td><td><?= e($h['handling']) ?></td><td class="muted"><?= e($h['begrundelse'] ?? '') ?></td></tr>
+    <tr><td class="nw"><?= e(Ur::dansk($h['tid'])) ?></td><td><?= e($h['bruger_navn'] ?? 'System') ?></td><td><?= e($h['handling']) ?></td><td class="muted"><?= e($h['begrundelse'] ?? '') ?></td></tr>
   <?php endforeach; ?>
   </table></div>

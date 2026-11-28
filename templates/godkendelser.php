@@ -3,7 +3,7 @@ use Regnskab\Ur;
 $rn = ['administrator' => 'administrator', 'kasserer' => 'kasserer', 'formand' => 'formand', 'revisor' => 'revisor', 'medlem' => 'medlem'];
 $tn = ['tildel_rolle' => 'Tildel rolle', 'aendr_email' => 'Ændr e-mail', 'nulstil_mfa' => 'Nulstil totrinslogin', 'fjern_rolle' => 'Fjern rolle', 'genaabn_aar' => 'Genåbn regnskabsår'];
 ?>
-<div class="banner info" style="margin:0">Følsomme ændringer kræver uafhængig godkendelse. Du kan aldrig godkende din egen anmodning eller ændringer af din egen konto.</div>
+<div class="m0 banner info">Følsomme ændringer kræver uafhængig godkendelse. Du kan aldrig godkende din egen anmodning eller ændringer af din egen konto.</div>
 <div class="panel"><table class="tbl">
   <tr><th>Anmodning</th><th>Vedrører</th><th>Begrundelse</th><th>Anmodet af</th><th></th></tr>
   <?php foreach ($anmodninger as $a): ?>
