@@ -10,6 +10,7 @@ $kunLogout = $bruger['kun_logout'] ?? false;
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($titel) ?> – Foreningsregnskab</title>
 <link rel="stylesheet" href="/assets/app.css">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <script src="/assets/app.js" defer></script>
 </head>
 <?php if ($bruger === null): ?>

@@ -2,7 +2,7 @@
 
 Regnskabssystem til en mindre dansk forening. Systemet dækker bogføring, bilag, bankafstemning, budget, kontingenter, årsregnskab, intern revision, formandens læseadgang, medlemsportal og brugeradministration.
 
-> **Status: Etape 2 i gang.** Design og arkitektur er godkendt (etape 1). Færdigt og testet: projektskelet, login med totrinskode, adgangskontrol og brugeradministration med uafhængig godkendelse (2.1–2.3). Næste: kontoplan, bogføring, bilag og bankafstemning (2.4–2.7).
+> **Status: Etape 2 færdig.** Design og arkitektur er godkendt (etape 1). Færdigt og testet: login med totrinskode, adgangskontrol, brugeradministration med uafhængig godkendelse, regnskabsår, kontoplan, bogføring med rettelser, bilag og bankimport/bankafstemning (2.1–2.7). Næste: budget, kontingenter, rapporter, PDF og årsafslutning (etape 3).
 
 ## Indhold
 
@@ -32,7 +32,9 @@ Kræver PHP 8.2+ med `sodium` og `pdo_sqlite`. Ingen andre afhængigheder.
 cp config.example.php config.php        # ret: miljoe => 'udvikling', db_dsn => 'sqlite:' . __DIR__ . '/storage/udvikling.sqlite'
 php bin/noegle.php                       # indsæt i 'data_noegle'
 php bin/migrer.php
-php bin/opret-administrator.php "Navn" din@mail.dk
+php bin/opret-administrator.php
+# eller i stedet: fyld en tom database med fiktive demodata (forening "Bakkehuset")
+# php bin/demodata.php "Navn" din@mail.dk
 php -S localhost:8080 -t public public/index.php
 ```
 

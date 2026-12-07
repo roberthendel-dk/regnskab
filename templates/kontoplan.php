@@ -10,7 +10,7 @@
       <td class="mono"><?= (int) $k['nummer'] ?></td>
       <td><?= e($k['navn']) ?><?= (int) $k['er_betalingskonto'] ? ' <span class="bdg">Betalingskonto</span>' : '' ?><?= $k['systemrolle'] === 'aarets_resultat' ? ' <span class="muted small">beregnes automatisk</span>' : '' ?></td>
       <td><?= e(Kontoplan::TYPER[$k['type']]) ?></td>
-      <td class="n"><?= kr($k['saldo']) ?></td>
+      <td class="n"><?= kr(in_array($k['type'], ['indtaegt', 'passiv'], true) ? -(int) $k['saldo'] : (int) $k['saldo']) ?></td>
       <td><?= (int) $k['aktiv'] ? '<span class="bdg ok">Aktiv</span>' : '<span class="bdg">Deaktiveret</span>' ?></td>
       <?php if ($kan_skrive): ?>
       <td class="nw">

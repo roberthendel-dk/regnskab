@@ -331,3 +331,13 @@ details.handling form{display:flex;flex-direction:column;gap:6px;margin-top:6px;
 label.small{display:flex;flex-direction:column;gap:3px}
 label.pill{flex-direction:row;align-items:center;gap:6px}
 tr.muted td{color:var(--ink3)}
+
+/* App-rettelser (ingen mockbar i appen) */
+.app{min-height:100vh}
+.side{height:100vh}
+input[type=checkbox],input[type=radio]{width:auto;padding:0;margin:0}
+label.small:has(> input[type=checkbox]){flex-direction:row;align-items:center;gap:6px;flex-wrap:wrap}
+input[type=file]{max-width:100%;min-width:0}
+.drop input[type=file]{width:100%}
+.panel{min-width:0}
+.panel>.tbl-wrap,.panel:has(>.tbl){overflow-x:auto}

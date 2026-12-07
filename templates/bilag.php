@@ -12,15 +12,14 @@ use Regnskab\Ur;
 <div class="grid-21 bred">
 <div class="panel"><div class="ph"><h2>Bilagsbakke</h2><span class="muted">Dokumenter, der endnu ikke er bogført</span></div>
   <table class="tbl">
-    <tr><th>Filnavn</th><th>Uploadet</th><th>Type</th><th>Beskrivelse</th><th class="n">Beløb</th><th>Status</th><th>Uploadet af</th><th></th></tr>
+    <tr><th>Filnavn</th><th>Uploadet</th><th class="n">Beløb</th><th>Status</th><th></th></tr>
     <?php foreach ($bakke as $x): ?>
-    <tr><td><a href="/bilag/<?= e($x['id']) ?>"><?= e($x['filnavn']) ?></a></td><td class="nw"><?= e(Ur::dansk($x['uploadet_tid'])) ?></td>
-      <td><?= e(Bilagsarkiv::DOKUMENTTYPER[$x['dokumenttype']] ?? '') ?></td><td><?= e($x['beskrivelse'] ?? '') ?></td><td class="n"><?= kr($x['beloeb_oere']) ?></td>
+    <tr><td><a href="/bilag/<?= e($x['id']) ?>"><?= e($x['filnavn']) ?></a><div class="muted small"><?= e(Bilagsarkiv::DOKUMENTTYPER[$x['dokumenttype']] ?? '') ?><?= ($x['beskrivelse'] ?? '') !== '' ? ' · ' . e($x['beskrivelse']) : '' ?></div></td>
+      <td class="nw"><?= e(Ur::dansk($x['uploadet_tid'])) ?><div class="muted small"><?= e($x['uploadet_af_navn']) ?></div></td><td class="n"><?= kr($x['beloeb_oere']) ?></td>
       <td><?= $x['status'] === 'tilknyttet_kladde' ? '<a href="/posteringer/' . e($x['postering_id']) . '"><span class="bdg acc">Tilknyttet kladde</span></a>' : '<span class="bdg warn">Afventer bogføring</span>' ?></td>
-      <td><?= e($x['uploadet_af_navn']) ?></td>
       <td class="nw"><?php if ($x['status'] === 'afventer'): ?><a class="btn sm" href="/posteringer/ny?type=udgift&amp;bilag=<?= e($x['id']) ?>">Bogfør udgift</a> <a class="btn sm" href="/posteringer/ny?type=indtaegt&amp;bilag=<?= e($x['id']) ?>">Indtægt</a><?php endif; ?></td></tr>
     <?php endforeach; ?>
-    <?php if (!$bakke): ?><tr><td colspan="8" class="muted">Bilagsbakken er tom.</td></tr><?php endif; ?>
+    <?php if (!$bakke): ?><tr><td colspan="5" class="muted">Bilagsbakken er tom.</td></tr><?php endif; ?>
   </table></div>
 <div class="panel"><div class="ph"><h2>Upload bilag</h2><span class="muted">PDF, JPG, PNG, HEIC · maks. 20 MB</span></div><div class="pb">
   <form method="post" action="/bilag" enctype="multipart/form-data" class="form en"><?= csrf($bruger) ?>
