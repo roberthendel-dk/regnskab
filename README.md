@@ -32,9 +32,9 @@ Kræver PHP 8.2+ med `sodium` og `pdo_sqlite`. Ingen andre afhængigheder.
 cp config.example.php config.php        # ret: miljoe => 'udvikling', db_dsn => 'sqlite:' . __DIR__ . '/storage/udvikling.sqlite'
 php bin/noegle.php                       # indsæt i 'data_noegle'
 php bin/migrer.php
-php bin/opret-administrator.php
+php bin/opret-administrator.php "Navn" din@mail.dk
 # eller i stedet: fyld en tom database med fiktive demodata (forening "Bakkehuset")
-# php bin/demodata.php "Navn" din@mail.dk
+# php bin/demodata.php
 php -S localhost:8080 -t public public/index.php
 ```
 
