@@ -323,3 +323,11 @@ details.handling form{display:flex;flex-direction:column;gap:6px;margin-top:6px;
 .grid-21.bred{grid-template-columns:2fr 1fr}
 .panel.smal{max-width:420px}.panel.medium{max-width:560px}
 .side{position:sticky;top:0;align-self:flex-start}
+.flex1{flex:1}
+.pdfvisning{width:100%;height:620px;border:0;background:#fff}
+.bilagsbillede{max-width:100%;max-height:620px;transition:transform .15s;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.viewer:fullscreen{background:#e9ecea}.viewer:fullscreen .pdfvisning{height:calc(100vh - 50px)}.viewer:fullscreen .bilagsbillede{max-height:calc(100vh - 60px)}
+.vbody{overflow:auto}
+label.small{display:flex;flex-direction:column;gap:3px}
+label.pill{flex-direction:row;align-items:center;gap:6px}
+tr.muted td{color:var(--ink3)}

@@ -198,7 +198,8 @@ CREATE TABLE bilag (
   fil_noegle            TEXT NOT NULL UNIQUE,        -- nøgle i bilagsdatabasen (fillager); aldrig offentligt link
   filnavn           TEXT NOT NULL,
   mimetype          TEXT NOT NULL CHECK (mimetype IN
-                     ('application/pdf','image/jpeg','image/png','image/heic')),
+                     ('application/pdf','image/jpeg','image/png','image/heic',
+                      'text/csv','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')),  -- de to sidste kun for kontoudtog
   stoerrelse_bytes  INTEGER NOT NULL CHECK (stoerrelse_bytes > 0 AND stoerrelse_bytes <= 20971520),
   sha256            TEXT NOT NULL,
   dokumenttype      TEXT NOT NULL DEFAULT 'kvittering'

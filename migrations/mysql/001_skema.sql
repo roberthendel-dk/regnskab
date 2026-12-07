@@ -191,7 +191,7 @@ CREATE TABLE bilag (
   id VARCHAR(64) PRIMARY KEY,
   fil_noegle VARCHAR(255) NOT NULL UNIQUE,
   filnavn VARCHAR(255) NOT NULL,
-  mimetype VARCHAR(255) NOT NULL CHECK (mimetype IN ('application/pdf','image/jpeg','image/png','image/heic')),
+  mimetype VARCHAR(255) NOT NULL CHECK (mimetype IN ('application/pdf','image/jpeg','image/png','image/heic', 'text/csv','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')),
   stoerrelse_bytes BIGINT NOT NULL CHECK (stoerrelse_bytes > 0 AND stoerrelse_bytes <= 20971520),
   sha256 VARCHAR(255) NOT NULL,
   dokumenttype VARCHAR(255) NOT NULL DEFAULT 'kvittering' CHECK (dokumenttype IN ('kvittering','faktura','kontoudtog','kontrakt','referat','andet')),

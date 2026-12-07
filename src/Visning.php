@@ -19,20 +19,25 @@ final class Visning
         return $this->del('layout', ['indhold' => $indhold, 'bruger' => $bruger, 'titel' => $titel,
             'menu' => $bruger ? self::menu((string) $bruger['rolle']) : [], 'aktiv' => $data['aktiv'] ?? '',
             'csrf' => $bruger['csrf'] ?? '', 'besked' => $data['besked'] ?? null, 'fejl' => $data['fejl'] ?? null,
-            'undertitel' => $data['undertitel'] ?? '', 'antal_notif' => $data['antal_notif'] ?? 0]);
+            'undertitel' => $data['undertitel'] ?? '', 'antal_notif' => $data['antal_notif'] ?? 0,
+            'aarliste' => $data['aarliste'] ?? null, 'valgt_aar' => $data['valgt_aar'] ?? null]);
     }
 
     /** @param array<string,mixed> $data */
     public function del(string $skabelon, array $data): string
     {
-        $fil = $this->skabeloner . '/' . $skabelon . '.php';
-        if (!is_file($fil)) {
+        $sti = $this->skabeloner . '/' . $skabelon . '.php';
+        if (!is_file($sti)) {
             throw new \RuntimeException("Skabelon mangler: $skabelon");
         }
-        extract($data, EXTR_SKIP);
+        // Skabelonen køres i et eget scope, så dens variabler ikke kan kollidere med lokale variabler her
+        $koer = static function (string $__skabelon, array $__data): void {
+            extract($__data, EXTR_SKIP);
+            require $__skabelon;
+        };
         ob_start();
         try {
-            require $fil;
+            $koer($sti, $data);
         } catch (\Throwable $t) {
             ob_end_clean();
             throw $t;
@@ -48,8 +53,10 @@ final class Visning
     {
         $m = [
             'administrator' => [['Brugere', '/admin/brugere'], ['Adgangslog', '/admin/log']],
-            'kasserer' => [['Overblik', '/kasserer']],
-            'formand' => [['Overblik', '/formand'], ['Godkendelser', '/godkendelser'], ['Brugere', '/brugere'], ['Adgangslog', '/admin/log']],
+            'kasserer' => [['Overblik', '/kasserer'], ['Posteringer', '/posteringer'], ['Bilag', '/bilag'], ['Bankafstemning', '/bank'],
+                ['Kontoplan', '/kontoplan'], ['Regnskabsår', '/regnskabsaar']],
+            'formand' => [['Overblik', '/formand'], ['Posteringer', '/posteringer'], ['Bilag', '/bilag'], ['Bankafstemning', '/bank'],
+                ['Kontoplan', '/kontoplan'], ['Godkendelser', '/godkendelser'], ['Brugere', '/brugere'], ['Adgangslog', '/admin/log']],
             'revisor' => [['Revisionsoverblik', '/revision'], ['Godkendelser', '/godkendelser']],
             'medlem' => [['Økonomisk overblik', '/medlem']],
         ];

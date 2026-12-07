@@ -23,6 +23,8 @@ final class Request
         public readonly array $headers = [],
         public readonly string $ip = '127.0.0.1',
         public readonly bool $https = false,
+        /** @var array<string,mixed> $_FILES-format */
+        public readonly array $filer = [],
     ) {
     }
 
@@ -44,6 +46,7 @@ final class Request
             $headers,
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+            $_FILES,
         );
     }
 
@@ -51,6 +54,31 @@ final class Request
     {
         $v = $this->post[$navn] ?? $standard;
         return is_string($v) ? trim($v) : $standard;
+    }
+
+    /**
+     * Uploadede filer for et felt (understøtter name="filer[]"). Kun filer, PHP selv har modtaget.
+     * @return list<array{navn:string,sti:string,stoerrelse:int,fejl:int}>
+     */
+    public function uploads(string $felt): array
+    {
+        $f = $this->filer[$felt] ?? null;
+        if (!is_array($f) || !isset($f['tmp_name'])) {
+            return [];
+        }
+        $ud = [];
+        foreach ((array) $f['tmp_name'] as $i => $tmp) {
+            $ud[] = ['navn' => (string) ((array) $f['name'])[$i], 'sti' => (string) $tmp,
+                'stoerrelse' => (int) ((array) $f['size'])[$i], 'fejl' => (int) ((array) $f['error'])[$i]];
+        }
+        return $ud;
+    }
+
+    /** @return list<string> */
+    public function liste(string $navn): array
+    {
+        $v = $this->post[$navn] ?? [];
+        return array_values(array_filter(array_map('strval', is_array($v) ? $v : [$v]), static fn ($x) => $x !== ''));
     }
 
     public function header(string $navn): ?string

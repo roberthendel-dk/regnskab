@@ -20,6 +20,7 @@ final class Miljoe
     public App $app;
     public Db $db;
     public string $noegle;
+    public string $privat;
 
     public function __construct()
     {
@@ -36,8 +37,9 @@ final class Miljoe
         }
         (new Migrator($this->db, $rod))->koer();
         $this->noegle = base64_encode(random_bytes(32));
-        $cfg = Config::fraArray(['data_noegle' => $this->noegle, 'app_url' => 'http://test.local',
-            'privat_mappe' => sys_get_temp_dir() . '/regnskab-test', 'mail_transport' => 'fil'], $rod);
+        $this->privat = sys_get_temp_dir() . '/regnskab-test-' . bin2hex(random_bytes(4));
+        $cfg = Config::fraArray(['data_noegle' => $this->noegle, 'app_url' => 'http://test.local', 'miljoe' => 'test',
+            'privat_mappe' => $this->privat, 'mail_transport' => 'fil'], $rod);
         $this->app = new App($cfg, $rod, $this->db);
         Ur::saet(1_800_000_000);
     }
@@ -76,14 +78,23 @@ final class Klient
         return $this->send(new Request('GET', parse_url($sti, PHP_URL_PATH) ?: '/', $this->query($sti), [], $this->cookies));
     }
 
-    /** @param array<string,string> $data */
-    public function post(string $sti, array $data = [], bool $csrf = true, array $headers = []): Response
+    /**
+     * @param array<string,mixed> $data
+     * @param array<string,list<string>> $filer feltnavn => lokale filstier (simulerer upload)
+     */
+    public function post(string $sti, array $data = [], bool $csrf = true, array $headers = [], array $filer = []): Response
     {
         if ($csrf && !isset($data['_csrf'])) {
             $data['_csrf'] = $this->csrf() ?? '';
         }
         $data['_pre'] ??= $this->cookies['regnskab_pre'];
-        return $this->send(new Request('POST', $sti, [], $data, $this->cookies, $headers));
+        $f = [];
+        foreach ($filer as $felt => $stier) {
+            $f[$felt] = ['name' => array_map('basename', $stier), 'tmp_name' => $stier, 'size' => array_map('filesize', $stier),
+                'error' => array_fill(0, count($stier), UPLOAD_ERR_OK)];
+        }
+        parse_str((string) parse_url($sti, PHP_URL_QUERY), $q);
+        return $this->send(new Request('POST', parse_url($sti, PHP_URL_PATH) ?: '/', array_map('strval', $q), $data, $this->cookies, $headers, '127.0.0.1', false, $f));
     }
 
     private function send(Request $r): Response

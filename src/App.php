@@ -23,8 +23,15 @@ final class App
     public readonly Post $post;
     public readonly Sessioner $sessioner;
     public readonly Brugere $brugere;
+    public readonly Domaene\Regnskabsaar $aar;
+    public readonly Domaene\Kontoplan $kontoplan;
+    public readonly Domaene\Bogfoering $bogf;
+    public readonly Domaene\Bilagsarkiv $bilag;
+    public readonly Domaene\Bank $bank;
     private Loginvagt $vagt;
     private Visning $vis;
+    /** @var array<string,object> */
+    private array $kontrollere = [];
 
     /** @var list<array{0:string,1:string,2:string,3:?string}> [metode, mønster, handler, rettighed|null=offentlig] */
     public const RUTER = [
@@ -56,6 +63,43 @@ final class App
         ['GET', '/godkendelser', 'godkendelser', 'anmodninger.behandl'],
         ['POST', '/godkendelser/{id}', 'behandl', 'anmodninger.behandl'],
         ['GET', '/admin/log', 'adgangslog', 'admin.log'],
+        // Regnskab: læsning for kasserer, formand og revisor; ændringer kun for kassereren
+        ['GET', '/regnskabsaar', 'Regnskab::aar', 'regnskab.laes'],
+        ['POST', '/regnskabsaar', 'Regnskab::opretAar', 'regnskab.skriv'],
+        ['GET', '/kontoplan', 'Regnskab::kontoplan', 'regnskab.laes'],
+        ['POST', '/kontoplan', 'Regnskab::opretKonto', 'regnskab.skriv'],
+        ['POST', '/kontoplan/{id}', 'Regnskab::retKonto', 'regnskab.skriv'],
+        ['POST', '/kontoplan/{id}/aktiv', 'Regnskab::aktivKonto', 'regnskab.skriv'],
+        ['POST', '/kontoplan/{id}/flyt', 'Regnskab::flytKonto', 'regnskab.skriv'],
+        ['GET', '/posteringer', 'Posteringer::liste', 'regnskab.laes'],
+        ['GET', '/posteringer/eksport', 'Posteringer::eksport', 'regnskab.laes'],
+        ['GET', '/posteringer/ny', 'Posteringer::ny', 'regnskab.skriv'],
+        ['POST', '/posteringer', 'Posteringer::opret', 'regnskab.skriv'],
+        ['POST', '/posteringer/masse', 'Posteringer::masse', 'regnskab.skriv'],
+        ['GET', '/posteringer/{id}', 'Posteringer::vis', 'regnskab.laes'],
+        ['GET', '/posteringer/{id}/ret', 'Posteringer::retSide', 'regnskab.skriv'],
+        ['POST', '/posteringer/{id}/ret', 'Posteringer::ret', 'regnskab.skriv'],
+        ['POST', '/posteringer/{id}/bogfoer', 'Posteringer::bogfoer', 'regnskab.skriv'],
+        ['POST', '/posteringer/{id}/slet', 'Posteringer::slet', 'regnskab.skriv'],
+        ['POST', '/posteringer/{id}/korriger', 'Posteringer::korriger', 'regnskab.skriv'],
+        ['POST', '/posteringer/{id}/tilbagefoer', 'Posteringer::tilbagefoer', 'regnskab.skriv'],
+        ['POST', '/posteringer/{id}/bilag', 'Posteringer::tilknyt', 'regnskab.skriv'],
+        ['POST', '/posteringer/{id}/bilag/{bilag}/fjern', 'Posteringer::fjernBilag', 'regnskab.skriv'],
+        ['GET', '/bilag', 'Bilag::liste', 'regnskab.laes'],
+        ['POST', '/bilag', 'Bilag::upload', 'regnskab.skriv'],
+        ['GET', '/bilag/{id}', 'Bilag::vis', 'regnskab.laes'],
+        ['GET', '/bilag/{id}/fil', 'Bilag::fil', 'regnskab.laes'],
+        ['POST', '/bilag/{id}/slet', 'Bilag::slet', 'regnskab.skriv'],
+        ['GET', '/bank', 'Bank::oversigt', 'regnskab.laes'],
+        ['POST', '/bank/konti', 'Bank::opretKonto', 'regnskab.skriv'],
+        ['POST', '/bank/import', 'Bank::upload', 'regnskab.skriv'],
+        ['GET', '/bank/import/{id}', 'Bank::importSide', 'regnskab.skriv'],
+        ['POST', '/bank/import/{id}', 'Bank::importer', 'regnskab.skriv'],
+        ['POST', '/bank/match', 'Bank::match', 'regnskab.skriv'],
+        ['POST', '/bank/match/masse', 'Bank::masse', 'regnskab.skriv'],
+        ['POST', '/bank/bevaegelser/{id}/bogfoer', 'Bank::bogfoer', 'regnskab.skriv'],
+        ['POST', '/bank/bevaegelser/{id}/ophaev', 'Bank::ophaev', 'regnskab.skriv'],
+        ['POST', '/bank/afstem', 'Bank::afstem', 'regnskab.skriv'],
     ];
 
     /** Ruter, der må bruges, før totrinslogin er gennemført. */
@@ -69,6 +113,11 @@ final class App
         $this->sessioner = new Sessioner($this->db, $cfg);
         $this->brugere = new Brugere($this->db, $this->log, $this->post, $this->sessioner, $cfg);
         $this->vagt = new Loginvagt($this->db, $cfg);
+        $this->aar = new Domaene\Regnskabsaar($this->db, $this->log);
+        $this->kontoplan = new Domaene\Kontoplan($this->db, $this->log);
+        $this->bogf = new Domaene\Bogfoering($this->db, $this->log, $this->aar);
+        $this->bilag = new Domaene\Bilagsarkiv($this->db, $this->log, $cfg);
+        $this->bank = new Domaene\Bank($this->db, $this->log, $this->bogf, $this->bilag);
         $this->vis = new Visning($rod . '/templates');
     }
 
@@ -80,6 +129,8 @@ final class App
             $res = $this->fejlside(404, 'Siden findes ikke', 'Siden findes ikke, eller du har ikke adgang til den.');
         } catch (Forbudt $f) {
             $res = $this->fejlside(403, 'Ikke tilladt', $f->getMessage() ?: 'Du har ikke lov til at udføre denne handling.');
+        } catch (Fejl $f) {
+            $res = $this->fejlside(422, 'Det kunne ikke lade sig gøre', $f->getMessage());
         } catch (\Throwable $t) {
             error_log('[regnskab] ' . $t::class . ': ' . $t->getMessage() . ' @ ' . $t->getFile() . ':' . $t->getLine());
             $res = $this->fejlside(500, 'Der opstod en fejl', $this->cfg->erDrift() ? 'Prøv igen. Fejlen er logget.' : $t->getMessage());
@@ -118,7 +169,7 @@ final class App
             if ($req->metode === 'POST') {
                 $this->tjekForCsrf($req);
             }
-            return $this->$handler($req, $bruger);
+            return $this->kald($handler, $req, $bruger);
         }
         if ($bruger === null) {
             return $req->metode === 'GET' ? Response::videre('/login') : $this->fejlside(401, 'Log ind', 'Din session er udløbet. Log ind igen.');
@@ -137,6 +188,18 @@ final class App
         }
         if ($bruger['rolle'] === null || !Adgang::kan((string) $bruger['rolle'], $rettighed)) {
             throw new IkkeFundet();
+        }
+        return $this->kald($handler, $req, $bruger);
+    }
+
+    /** Handler er enten en metode på App eller 'Kontroller::metode' i Regnskab\\Kontrol. */
+    private function kald(string $handler, Request $req, ?array $bruger): Response
+    {
+        if (str_contains($handler, '::')) {
+            [$klasse, $metode] = explode('::', $handler);
+            $fuld = 'Regnskab\\Kontrol\\' . $klasse;
+            $this->kontrollere[$klasse] ??= new $fuld($this);
+            return $this->kontrollere[$klasse]->$metode($req, $bruger);
         }
         return $this->$handler($req, $bruger);
     }
@@ -186,7 +249,20 @@ final class App
 
     // ================================================================ hjælpere til sider
 
-    private function side(string $skabelon, array $data, ?array $bruger, string $titel, int $status = 200): Response
+    /** Valgt regnskabsår: ?aar=… gemmes i en cookie; ellers året for dags dato. @return array<string,mixed>|null */
+    public function valgtAar(Request $req): ?array
+    {
+        $id = is_string($req->query['aar'] ?? null) ? $req->query['aar'] : ($req->cookies['regnskab_aar'] ?? null);
+        if (is_string($id) && $id !== '') {
+            $a = $this->db->en('SELECT * FROM regnskabsaar WHERE id = ?', [$id]);
+            if ($a) {
+                return $a;
+            }
+        }
+        return $this->aar->standard();
+    }
+
+    public function side(string $skabelon, array $data, ?array $bruger, string $titel, int $status = 200): Response
     {
         if ($bruger) {
             $data['antal_notif'] = (int) $this->db->vaerdi('SELECT COUNT(*) FROM notifikationer WHERE bruger_id = ? AND laest_tid IS NULL', [$bruger['id']]);
@@ -202,17 +278,17 @@ final class App
         return $res;
     }
 
-    private function fejlside(int $status, string $titel, string $tekst): Response
+    public function fejlside(int $status, string $titel, string $tekst): Response
     {
         return Response::html($this->vis->side('fejl', ['overskrift' => $titel, 'tekst' => $tekst], null, $titel), $status);
     }
 
-    private function medBesked(string $til, string $besked): Response
+    public function medBesked(string $til, string $besked): Response
     {
         return Response::videre($til . (str_contains($til, '?') ? '&' : '?') . 'besked=' . rawurlencode($besked));
     }
 
-    private static function besked(Request $req): ?string
+    public static function besked(Request $req): ?string
     {
         $b = $req->query['besked'] ?? null;
         return is_string($b) ? mb_substr($b, 0, 200) : null;
@@ -416,13 +492,12 @@ final class App
 
     private function kassererForside(Request $req, array $b): Response
     {
-        return $this->side('forside_kasserer', ['aktiv' => 'Overblik', 'besked' => self::besked($req)], $b, 'Overblik');
+        return $this->kald('Regnskab::overblik', $req, $b);
     }
 
     private function formandForside(Request $req, array $b): Response
     {
-        $antal = count($this->brugere->anmodningerTil($b));
-        return $this->side('forside_formand', ['aktiv' => 'Overblik', 'antal_anmodninger' => $antal, 'besked' => self::besked($req)], $b, 'Økonomisk overblik');
+        return $this->kald('Regnskab::overblik', $req, $b);
     }
 
     private function revisorForside(Request $req, array $b): Response

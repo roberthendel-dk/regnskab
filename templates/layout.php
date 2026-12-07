@@ -10,6 +10,7 @@ $kunLogout = $bruger['kun_logout'] ?? false;
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($titel) ?> – Foreningsregnskab</title>
 <link rel="stylesheet" href="/assets/app.css">
+<script src="/assets/app.js" defer></script>
 </head>
 <?php if ($bruger === null): ?>
 <body>
@@ -34,6 +35,12 @@ $kunLogout = $bruger['kun_logout'] ?? false;
     <header class="top">
       <div class="ttl"><h1><?= e($titel) ?></h1><?php if ($undertitel): ?><div class="subtitle"><?= e($undertitel) ?></div><?php endif; ?></div>
       <div class="topr">
+        <?php if (!empty($aarliste)): ?>
+        <form method="get" class="yearsel js-autosubmit"><label for="aarvalg">Regnskabsår</label>
+          <select id="aarvalg" name="aar"><?php foreach ($aarliste as $a): ?><option value="<?= e($a['id']) ?>"<?= ($valgt_aar['id'] ?? '') === $a['id'] ? ' selected' : '' ?>><?= e($a['navn']) ?><?= (int) $a['laast'] ? ' · låst' : '' ?></option><?php endforeach; ?></select>
+          <noscript><button class="btn sm">Vis</button></noscript>
+        </form>
+        <?php endif; ?>
         <?php if ($bruger['rolle'] === 'formand'): ?><span class="ro-tag">Læseadgang til regnskabet</span><?php endif; ?>
         <?php if ($antal_notif > 0): ?><span class="bdg warn"><?= (int) $antal_notif ?> ny<?= $antal_notif > 1 ? 'e' : '' ?></span><?php endif; ?>
         <div class="me"><span class="av"><?= e($initialer) ?></span><span class="who"><b><?= e($bruger['navn']) ?></b><small><?= e($rollenavn[$bruger['rolle']] ?? '') ?></small></span></div>

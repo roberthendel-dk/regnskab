@@ -23,3 +23,21 @@ function e(mixed $v): string
 {
     return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+
+/** Beløb i øre → "1.234,56" (skabeloner) */
+function kr(int|string|null $oere, bool $tomVedNul = false): string
+{
+    return e(Regnskab\Domaene\Beloeb::vis($oere, $tomVedNul));
+}
+
+/** ÅÅÅÅ-MM-DD → dd.mm.åååå (skabeloner) */
+function dato(?string $iso): string
+{
+    return e(Regnskab\Domaene\Dato::vis($iso));
+}
+
+/** Skjult CSRF-felt (skabeloner) */
+function csrf(array $bruger): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e($bruger['csrf']) . '">';
+}

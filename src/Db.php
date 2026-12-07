@@ -62,7 +62,7 @@ final class Db
     {
         $kol = array_keys($raekke);
         foreach ($kol as $k) {
-            if (!preg_match('/^[a-z_]+$/', $k)) {
+            if (!preg_match('/^[a-z][a-z0-9_]*$/', $k)) {
                 throw new \InvalidArgumentException('Ugyldigt kolonnenavn');
             }
         }
